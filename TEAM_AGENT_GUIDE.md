@@ -11,17 +11,17 @@ Individual grades depend on **clean Git history and non-overlapping ownership**.
 Do **NOT** implement, overwrite, or refactor another member's files unless explicitly merging a reviewed PR.
 
 ### Misbah Ullah (DO NOT EDIT if you are assisting Ahmad or Raja Hamza)
-- **Status:** In progress over a 4-day staged schedule (Day 1 complete: repo structure, `CMakeLists.txt`, `include/policy.h`, `include/trace_reader.h`, `src/trace_reader.cpp`).
+- **Status:** Implementing module-by-module (Build System, `Policy` interface, and `TraceReader` implemented).
 - **Owned Files:**
-  - `CMakeLists.txt` *(teammates: only add your `.cpp` files to the designated source lists when ready, or ask Misbah to enable them)*
-  - `include/policy.h` *(Implemented — Day 1)*
-  - `include/trace_reader.h`, `src/trace_reader.cpp` *(Implemented — Day 1)*
-  - `include/buffer_pool.h`, `src/buffer_pool.cpp` *(Scheduled — Day 2)*
-  - `include/lru_policy.h`, `src/lru_policy.cpp` *(Scheduled — Day 2)*
-  - `src/sim_main.cpp` *(Scheduled — Day 2; exposes clean factory hooks for `clock` and `arc`)*
-  - `include/lru2_policy.h`, `src/lru2_policy.cpp` *(Scheduled — Day 3)*
-  - `tests/test_sim_lru_lru2.cpp` *(Scheduled — Day 3)*
-  - `scripts/run_experiments.py` *(Scheduled — Day 4)*
+  - `CMakeLists.txt` *(Implemented — teammates do not need to edit this; CMake auto-detects new `.cpp` files)*
+  - `include/policy.h` *(Implemented)*
+  - `include/trace_reader.h`, `src/trace_reader.cpp` *(Implemented)*
+  - `include/buffer_pool.h`, `src/buffer_pool.cpp` *(Planned — BufferPool module)*
+  - `include/lru_policy.h`, `src/lru_policy.cpp` *(Planned — LRU module)*
+  - `src/sim_main.cpp` *(Planned — `./sim` CLI with clean factory hooks for `clock` and `arc`)*
+  - `include/lru2_policy.h`, `src/lru2_policy.cpp` *(Planned — LRU-2 module)*
+  - `tests/test_sim_lru_lru2.cpp` *(In progress — expanded per module)*
+  - `scripts/run_experiments.py` *(Planned — Experiment Runner module)*
 - **Branches:** `misbah/core-simulator`, `misbah/lru-lru2`, `misbah/experiment-runner`
 
 ### Ahmad (Owned strictly by Ahmad)
