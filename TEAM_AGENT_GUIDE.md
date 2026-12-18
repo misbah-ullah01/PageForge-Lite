@@ -11,17 +11,17 @@ Individual grades depend on **clean Git history and non-overlapping ownership**.
 Do **NOT** implement, overwrite, or refactor another member's files unless explicitly merging a reviewed PR.
 
 ### Misbah Ullah (DO NOT EDIT if you are assisting Ahmad or Raja Hamza)
-- **Status:** In progress over a 4-day staged schedule (Day 1 complete: repo structure, `CMakeLists.txt`, `include/policy.h`, `include/trace_reader.h`, `src/trace_reader.cpp`).
+- **Status:** Implementing module-by-module (Build System, `Policy` interface, and `TraceReader` implemented).
 - **Owned Files:**
-  - `CMakeLists.txt` *(teammates: only add your `.cpp` files to the designated source lists when ready, or ask Misbah to enable them)*
-  - `include/policy.h` *(Implemented — Day 1)*
-  - `include/trace_reader.h`, `src/trace_reader.cpp` *(Implemented — Day 1)*
-  - `include/buffer_pool.h`, `src/buffer_pool.cpp` *(Scheduled — Day 2)*
-  - `include/lru_policy.h`, `src/lru_policy.cpp` *(Scheduled — Day 2)*
-  - `src/sim_main.cpp` *(Scheduled — Day 2; exposes clean factory hooks for `clock` and `arc`)*
-  - `include/lru2_policy.h`, `src/lru2_policy.cpp` *(Scheduled — Day 3)*
-  - `tests/test_sim_lru_lru2.cpp` *(Scheduled — Day 3)*
-  - `scripts/run_experiments.py` *(Scheduled — Day 4)*
+  - `CMakeLists.txt` *(Implemented — teammates do not need to edit this; CMake auto-detects new `.cpp` files)*
+  - `include/policy.h` *(Implemented)*
+  - `include/trace_reader.h`, `src/trace_reader.cpp` *(Implemented)*
+  - `include/buffer_pool.h`, `src/buffer_pool.cpp` *(Planned — BufferPool module)*
+  - `include/lru_policy.h`, `src/lru_policy.cpp` *(Planned — LRU module)*
+  - `src/sim_main.cpp` *(Planned — `./sim` CLI with clean factory hooks for `clock` and `arc`)*
+  - `include/lru2_policy.h`, `src/lru2_policy.cpp` *(Planned — LRU-2 module)*
+  - `tests/test_sim_lru_lru2.cpp` *(In progress — expanded per module)*
+  - `scripts/run_experiments.py` *(Planned — Experiment Runner module)*
 - **Branches:** `misbah/core-simulator`, `misbah/lru-lru2`, `misbah/experiment-runner`
 
 ### Ahmad (Owned strictly by Ahmad)
@@ -109,8 +109,9 @@ public:
 ---
 
 ## 3. Rules for All Contributors & Agents
-1. **Never hardcode test outputs** — every number must come from the actual data structures and algorithms specified in `docs/project_description.docx`.
-2. **C++17, STL, and GoogleTest only** — no external third-party libraries.
-3. **Never push directly to `main`** — use your assigned feature branch and open a PR.
-4. **Conventional commits:** `feat(<scope>): ...`, `fix(<scope>): ...`, `test(<scope>): ...`, `docs: ...`, `build: ...`, `chore: ...`.
-5. **Memory safety:** Code must compile cleanly with `-Wall -Wextra` and run clean under AddressSanitizer (`-DENABLE_ASAN=ON`).
+1. **Update this public guide (`TEAM_AGENT_GUIDE.md`) as you work:** Whenever you or your AI agent implements, updates, or finishes a module, update **only your own section** in Section 1 above (mark files as `Implemented` / `In Progress` and note any public interface details teammates need). **Never edit another member's section or owned files.**
+2. **Never hardcode test outputs** — every number must come from the actual data structures and algorithms specified in `docs/project_description.docx`.
+3. **C++17, STL, and GoogleTest only** — no external third-party libraries.
+4. **Never push directly to `main`** — use your assigned feature branch and open a PR.
+5. **Conventional commits:** `feat(<scope>): ...`, `fix(<scope>): ...`, `test(<scope>): ...`, `docs: ...`, `build: ...`, `chore: ...`.
+6. **Memory safety:** Code must compile cleanly with `-Wall -Wextra` and run clean under AddressSanitizer (`-DENABLE_ASAN=ON`).
