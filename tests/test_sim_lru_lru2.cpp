@@ -6,12 +6,14 @@
 
 #include "trace_reader.h"
 
+using namespace std;
+
 using pageforge::AccessType;
 using pageforge::TraceEntry;
 using pageforge::TraceReader;
 
 TEST(TraceReaderTest, ParsesCommentsBlankLinesAndReadWrite) {
-    std::istringstream input(
+    istringstream input(
         "# leading comment\n"
         "\n"
         "   # indented comment\n"
@@ -34,17 +36,17 @@ TEST(TraceReaderTest, ParsesCommentsBlankLinesAndReadWrite) {
 }
 
 TEST(TraceReaderTest, ThrowsOnInvalidAccessType) {
-    std::istringstream input("10 X\n");
-    EXPECT_THROW(TraceReader::ReadStream(input), std::runtime_error);
+    istringstream input("10 X\n");
+    EXPECT_THROW(TraceReader::ReadStream(input), runtime_error);
 }
 
 TEST(TraceReaderTest, ThrowsOnMissingFile) {
-    EXPECT_THROW(TraceReader::ReadFile("nonexistent_trace_file.trace"), std::runtime_error);
+    EXPECT_THROW(TraceReader::ReadFile("nonexistent_trace_file.trace"), runtime_error);
 }
 
 TEST(TraceReaderTest, ReadsTinyTraceExactCountAndWrites) {
-    const std::string tiny_path =
-        std::string(PROJECT_SOURCE_DIR) + "/student_traces/traces/tiny.trace";
+    const string tiny_path =
+        string(PROJECT_SOURCE_DIR) + "/student_traces/traces/tiny.trace";
     const auto entries = TraceReader::ReadFile(tiny_path);
 
     ASSERT_EQ(entries.size(), 24u);
