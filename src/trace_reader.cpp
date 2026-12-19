@@ -4,52 +4,53 @@
 #include <sstream>
 #include <stdexcept>
 
+using namespace std;
+
 namespace pageforge {
 
-std::vector<TraceEntry> TraceReader::ReadFile(const std::string& filepath) {
-    std::ifstream file(filepath);
+vector<TraceEntry> TraceReader::ReadFile(const string& filepath) {
+    ifstream file(filepath);
     if (!file.is_open()) {
-        throw std::runtime_error("TraceReader: failed to open trace file: " + filepath);
+        throw runtime_error("TraceReader: failed to open trace file: " + filepath);
     }
     return ReadStream(file);
 }
 
-std::vector<TraceEntry> TraceReader::ReadStream(std::istream& input) {
-    std::vector<TraceEntry> entries;
-    std::string line;
-    std::size_t line_number = 0;
+vector<TraceEntry> TraceReader::ReadStream(istream& input) {
+    vector<TraceEntry> entries;
+    string line;
+    size_t line_number = 0;
 
-    while (std::getline(input, line)) {
+    while (getline(input, line)) {
         ++line_number;
 
-        // Trim leading whitespace
-        const std::size_t first = line.find_first_not_of(" \t\r\n");
-        if (first == std::string::npos || line[first] == '#') {
+        const size_t first = line.find_first_not_of(" \t\r\n");
+        if (first == string::npos || line[first] == '#') {
             continue;
         }
 
-        std::istringstream iss(line.substr(first));
+        istringstream line_stream(line.substr(first));
         PageId page_id = 0;
-        std::string op;
-        if (!(iss >> page_id >> op)) {
-            throw std::runtime_error(
-                "TraceReader: malformed trace entry at line " + std::to_string(line_number)
+        string op;
+        if (!(line_stream >> page_id >> op)) {
+            throw runtime_error(
+                "TraceReader: malformed trace entry at line " + to_string(line_number)
             );
         }
 
-        AccessType type = AccessType::Read;
+        AccessType access_type = AccessType::Read;
         if (op == "R") {
-            type = AccessType::Read;
+            access_type = AccessType::Read;
         } else if (op == "W") {
-            type = AccessType::Write;
+            access_type = AccessType::Write;
         } else {
-            throw std::runtime_error(
+            throw runtime_error(
                 "TraceReader: invalid access type '" + op + "' at line " +
-                std::to_string(line_number) + " (expected R or W)"
+                to_string(line_number) + " (expected R or W)"
             );
         }
 
-        entries.push_back(TraceEntry{page_id, type});
+        entries.push_back(TraceEntry{page_id, access_type});
     }
 
     return entries;
