@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include "bplus_tree.h"
 #include "clock_policy.h"
 #include "trace_reader.h"
 
@@ -107,6 +108,16 @@ TEST(ClockPolicyTest, HandlesEdgeCasesGracefully) {
     ClockPolicy zero(0);
     EXPECT_THROW(zero.RecordAccess(1), std::runtime_error);
     EXPECT_THROW(zero.Evict(), std::runtime_error);
+}
+
+TEST(BPlusTreeTest, InitialStateAndGetOnEmptyRoot) {
+    pageforge::BPlusTree tree;
+    EXPECT_EQ(tree.StructureLine(), "btree,1,1,0,0,0,0,0");
+    EXPECT_EQ(tree.Get(42), false);
+    EXPECT_EQ(tree.AccessLog().size(), 1u);
+    EXPECT_EQ(tree.AccessLog()[0].page_id, 1);
+    EXPECT_EQ(tree.AccessLog()[0].type, AccessType::Read);
+    EXPECT_EQ(tree.StructureLine(), "btree,1,1,0,0,0,0,1");
 }
 
 } // namespace
