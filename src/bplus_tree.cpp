@@ -49,8 +49,19 @@ bool BPlusTree::Get(int key) {
     return found;
 }
 
-void BPlusTree::Insert(int /*key*/) {
-    // Implemented in Phase 2.3 / Day 3.
+void BPlusTree::Insert(int key) {
+    std::vector<std::size_t> path;
+    const std::size_t leaf_idx = TraverseToLeaf(key, &path);
+    Node& leaf = nodes_[leaf_idx];
+    RecordPageAccess(leaf.page_id, AccessType::Write);
+
+    auto it = std::lower_bound(leaf.keys.begin(), leaf.keys.end(), key);
+    if (it != leaf.keys.end() && *it == key) {
+        return;
+    }
+    leaf.keys.insert(it, key);
+
+    // Leaf and internal splits will be added in Phases 3.1 and 3.2.
 }
 
 bool BPlusTree::Delete(int /*key*/) {

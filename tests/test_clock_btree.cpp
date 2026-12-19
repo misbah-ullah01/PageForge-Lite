@@ -120,4 +120,22 @@ TEST(BPlusTreeTest, InitialStateAndGetOnEmptyRoot) {
     EXPECT_EQ(tree.StructureLine(), "btree,1,1,0,0,0,0,1");
 }
 
+TEST(BPlusTreeTest, InsertWithoutSplitAndDuplicateHandling) {
+    pageforge::BPlusTree tree;
+    tree.Insert(10);
+    tree.Insert(5);
+    tree.Insert(20);
+    tree.Insert(10); // duplicate key: still W leaf, no duplicate stored
+    tree.Insert(15);
+
+    EXPECT_EQ(tree.Get(5), true);
+    EXPECT_EQ(tree.Get(10), true);
+    EXPECT_EQ(tree.Get(15), true);
+    EXPECT_EQ(tree.Get(20), true);
+    EXPECT_EQ(tree.Get(99), false);
+
+    // 5 inserts (each 1 W on page 1) + 5 gets (each 1 R on page 1) = 10 accesses, 4 gets_found
+    EXPECT_EQ(tree.StructureLine(), "btree,1,1,0,0,4,0,10");
+}
+
 } // namespace
