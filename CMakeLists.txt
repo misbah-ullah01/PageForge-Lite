@@ -68,20 +68,19 @@ if(BUILD_TESTS)
     include(CTest)
     enable_testing()
 
-    set(TEST_CANDIDATE_SOURCES
+    set(GTEST_CANDIDATE_SOURCES
         tests/test_sim_lru_lru2.cpp
-        tests/test_arc_hash.cpp
         tests/test_clock_btree.cpp
     )
 
-    set(TEST_SOURCES "")
-    foreach(test_file ${TEST_CANDIDATE_SOURCES})
+    set(GTEST_SOURCES "")
+    foreach(test_file ${GTEST_CANDIDATE_SOURCES})
         if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${test_file}")
-            list(APPEND TEST_SOURCES "${test_file}")
+            list(APPEND GTEST_SOURCES "${test_file}")
         endif()
     endforeach()
 
-    if(TEST_SOURCES AND TARGET pageforge_core)
+    if(GTEST_SOURCES AND TARGET pageforge_core)
         find_package(GTest QUIET)
         if(NOT GTest_FOUND)
             include(FetchContent)
@@ -96,13 +95,26 @@ if(BUILD_TESTS)
             FetchContent_MakeAvailable(googletest)
         endif()
 
-        add_executable(pageforge_tests ${TEST_SOURCES})
+        add_executable(pageforge_tests ${GTEST_SOURCES})
         target_link_libraries(pageforge_tests PRIVATE pageforge_core GTest::gtest_main)
         target_compile_definitions(pageforge_tests PRIVATE
             PROJECT_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
         )
 
         include(GoogleTest)
-        gtest_discover_tests(pageforge_tests)
+        gtest_discover_tests(pageforge_tests
+            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        )
+    endif()
+
+    # Standalone assertion-based test suite owned by Ahmad
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_arc_hash.cpp" AND TARGET pageforge_core)
+        add_executable(test_arc_hash tests/test_arc_hash.cpp)
+        target_link_libraries(test_arc_hash PRIVATE pageforge_core)
+        add_test(
+            NAME ArcAndExtendibleHashTests
+            COMMAND test_arc_hash
+            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        )
     endif()
 endif()
