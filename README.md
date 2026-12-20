@@ -28,9 +28,9 @@ PageForge-Lite/
 │   ├── index_base.h        # [Raja Hamza] Common index interface / page-access logger
 │   └── bplus_tree.h        # [Raja Hamza] B+Tree index
 ├── src/                    # Corresponding .cpp implementations & CLI entry points
-├── tests/                  # GoogleTest unit & integration tests per member
-├── scripts/                # Experiment runner (Misbah) & graphing script (Ahmad)
-├── report/                 # Final 4–5 page report
+├── tests/                  # GoogleTest & verification tests per member
+├── scripts/                # run_experiments.py (Misbah) & plot_graphs.py (Ahmad)
+├── report/                 # Final 4–5 page report & generated CSV/figures
 └── student_traces/         # Provided traces, index ops, and expected tiny outputs
 ```
 
@@ -40,27 +40,40 @@ PageForge-Lite/
 
 ## Building the Project
 
-### Standard Build
-```bash
-cmake -S . -B build
-cmake --build build
-```
-
-### Build with AddressSanitizer (Linux / macOS / WSL)
-```bash
-cmake -S . -B build -DENABLE_ASAN=ON
-cmake --build build
-```
-
 ### Windows (MinGW)
 ```powershell
 cmake -S . -B build -G "MinGW Makefiles"
 cmake --build build
 ```
 
-### Running Tests
+### Linux / macOS / WSL
+```bash
+cmake -S . -B build
+cmake --build build
+```
+
+### Linux / macOS / WSL with AddressSanitizer
+```bash
+cmake -S . -B build -DENABLE_ASAN=ON
+cmake --build build
+```
+
+---
+
+## Running Tests
+
+Run all GoogleTest suites:
 ```bash
 ctest --test-dir build --output-on-failure
+```
+
+Or run the Misbah GoogleTest binary directly:
+```bash
+# Windows
+.\build\pageforge_tests.exe
+
+# Linux / macOS / WSL
+./build/pageforge_tests
 ```
 
 ---
@@ -69,17 +82,37 @@ ctest --test-dir build --output-on-failure
 
 ### Buffer Pool Simulator (`./sim`)
 ```bash
+# Linux / macOS / WSL
 ./build/sim <trace_file> <frames> <policy>
-# policy = lru | clock | lru2 | arc
+
+# Windows
+.\build\sim.exe <trace_file> <frames> <policy>
 ```
-Output format (single CSV line, 4 decimal places for `hit_ratio`):
+Where `<policy>` is `lru | clock | lru2 | arc`.  
+Prints exactly one CSV line:
 ```text
 <policy>,<frames>,<hits>,<misses>,<evictions>,<writebacks>,<hit_ratio>
 ```
 
-### Index Simulator (`./index_sim`)
+Example (`tiny.trace`, 3 frames):
 ```bash
-./build/index_sim <ops_file> <hash|btree> <frames> <policy> [--dump]
+./build/sim student_traces/traces/tiny.trace 3 lru
+# lru,3,4,20,17,4,0.1667
+
+./build/sim student_traces/traces/tiny.trace 3 lru2
+# lru2,3,9,15,12,3,0.3750
+
+./build/sim student_traces/traces/tiny.trace 3 arc
+# arc,3,6,18,15,4,0.2500
+```
+
+### Automated 48-Run Benchmark Script & Graphs
+```bash
+# Run all available experiments and export report/results.csv
+python scripts/run_experiments.py
+
+# Generate comparison figures from report/results.csv
+python scripts/plot_graphs.py --input report/results.csv --output-dir report/figures
 ```
 
 ---

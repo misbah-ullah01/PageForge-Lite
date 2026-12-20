@@ -11,17 +11,17 @@ Individual grades depend on **clean Git history and non-overlapping ownership**.
 Do **NOT** implement, overwrite, or refactor another member's files unless explicitly merging a reviewed PR.
 
 ### Misbah Ullah (DO NOT EDIT if you are assisting Ahmad or Raja Hamza)
-- **Status:** Implementing module-by-module (Build System, `Policy` interface, and `TraceReader` implemented).
+- **Status:** All assigned implementation modules complete (`CMakeLists.txt`, `Policy`, `TraceReader`, `BufferPool`, `LRU`, `LRU-2`, `./sim`, unit tests, and `run_experiments.py`).
 - **Owned Files:**
-  - `CMakeLists.txt` *(Implemented — teammates do not need to edit this; CMake auto-detects new `.cpp` files)*
+  - `CMakeLists.txt` *(Implemented — auto-detects new `.cpp` files)*
   - `include/policy.h` *(Implemented)*
   - `include/trace_reader.h`, `src/trace_reader.cpp` *(Implemented)*
-  - `include/buffer_pool.h`, `src/buffer_pool.cpp` *(Planned — BufferPool module)*
-  - `include/lru_policy.h`, `src/lru_policy.cpp` *(Planned — LRU module)*
-  - `src/sim_main.cpp` *(Planned — `./sim` CLI with clean factory hooks for `clock` and `arc`)*
-  - `include/lru2_policy.h`, `src/lru2_policy.cpp` *(Planned — LRU-2 module)*
-  - `tests/test_sim_lru_lru2.cpp` *(In progress — expanded per module)*
-  - `scripts/run_experiments.py` *(Planned — Experiment Runner module)*
+  - `include/buffer_pool.h`, `src/buffer_pool.cpp` *(Implemented — exposes `Access(PageId, AccessType)`, `Access(PageId, char)`, `RunTrace`, `Stats`, `FormatSummary`)*
+  - `include/lru_policy.h`, `src/lru_policy.cpp` *(Implemented — verified `tiny.trace`: `lru,3,4,20,17,4,0.1667`)*
+  - `include/lru2_policy.h`, `src/lru2_policy.cpp` *(Implemented — verified `tiny.trace`: `lru2,3,9,15,12,3,0.3750`)*
+  - `src/sim_main.cpp` *(Implemented — wires `lru`, `lru2`, `arc`, and auto-enables `clock` via `__has_include("clock_policy.h")` once Raja Hamza adds `clock_policy.h/.cpp`)*
+  - `tests/test_sim_lru_lru2.cpp` *(Implemented — full GoogleTest suite for TraceReader, BufferPool, LRU, LRU-2, and ARC integration)*
+  - `scripts/run_experiments.py` *(Implemented — runs all 48 experiments and exports `report/results.csv` compatible with `scripts/plot_graphs.py`)*
 - **Branches:** `misbah/core-simulator`, `misbah/lru-lru2`, `misbah/experiment-runner`
 
 ### Ahmad (Owned strictly by Ahmad)
