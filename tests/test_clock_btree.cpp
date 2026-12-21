@@ -138,4 +138,23 @@ TEST(BPlusTreeTest, InsertWithoutSplitAndDuplicateHandling) {
     EXPECT_EQ(tree.StructureLine(), "btree,1,1,0,0,4,0,10");
 }
 
+TEST(BPlusTreeTest, LeafInternalAndRootSplitsMaintainSortedKeys) {
+    pageforge::BPlusTree tree;
+    for (int k = 1; k <= 17; ++k) {
+        tree.Insert(k);
+    }
+
+    const auto stats = tree.GetStats();
+    EXPECT_EQ(stats.height, 3u);
+    EXPECT_EQ(stats.nodes, 9u);
+    EXPECT_EQ(stats.leaf_splits, 5u);
+    EXPECT_EQ(stats.internal_splits, 1u);
+
+    for (int k = 1; k <= 17; ++k) {
+        EXPECT_EQ(tree.Get(k), true);
+    }
+    EXPECT_EQ(tree.Get(0), false);
+    EXPECT_EQ(tree.Get(18), false);
+}
+
 } // namespace
