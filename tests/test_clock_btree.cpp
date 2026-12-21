@@ -2,8 +2,10 @@
 
 #include "bplus_tree.h"
 #include "clock_policy.h"
+#include "index_base.h"
 #include "trace_reader.h"
 
+#include <fstream>
 #include <iomanip>
 #include <sstream>
 #include <stdexcept>
@@ -155,6 +157,104 @@ TEST(BPlusTreeTest, LeafInternalAndRootSplitsMaintainSortedKeys) {
     }
     EXPECT_EQ(tree.Get(0), false);
     EXPECT_EQ(tree.Get(18), false);
+}
+
+TEST(BPlusTreeTest, RangeScanAcrossLeavesAndLazyDelete) {
+    pageforge::BPlusTree tree;
+    for (int k = 1; k <= 17; ++k) {
+        tree.Insert(k);
+    }
+
+    EXPECT_EQ(tree.RangeScan(5, 12), 8u);
+    EXPECT_EQ(tree.RangeScan(100, 200), 0u);
+    EXPECT_EQ(tree.RangeScan(12, 5), 0u);
+
+    // Lazy delete: found -> W, missing -> R
+    const std::size_t before_del = tree.AccessLog().size();
+    EXPECT_EQ(tree.Delete(6), true);
+    EXPECT_EQ(tree.AccessLog().back().type, AccessType::Write);
+    EXPECT_EQ(tree.Get(6), false);
+
+    const std::size_t before_miss = tree.AccessLog().size();
+    EXPECT_EQ(tree.Delete(6), false);
+    EXPECT_EQ(tree.AccessLog().back().type, AccessType::Read);
+    EXPECT_EQ(tree.AccessLog().size() > before_del, true);
+    EXPECT_EQ(tree.AccessLog().size() > before_miss, true);
+
+    // Range scan after deleting 6 should count 7 keys in [5, 12]
+    EXPECT_EQ(tree.RangeScan(5, 12), 7u);
+}
+
+TEST(BPlusTreeTest, ReverseOrderInsertsMaintainFullRange) {
+    pageforge::BPlusTree tree;
+    for (int k = 30; k >= 1; --k) {
+        tree.Insert(k);
+    }
+
+    for (int k = 1; k <= 30; ++k) {
+        EXPECT_EQ(tree.Get(k), true);
+    }
+    EXPECT_EQ(tree.RangeScan(1, 30), 30u);
+}
+
+TEST(BPlusTreeTest, TinyBTreeOpsMatchesExpectedDumpAndStructure) {
+    const std::string ops_path =
+        std::string(PROJECT_SOURCE_DIR) + "/student_traces/traces/idx_tiny_btree.ops";
+    const std::string exp_path =
+        std::string(PROJECT_SOURCE_DIR) + "/student_traces/expected/idx_tiny_btree_page_accesses.txt";
+
+    std::ifstream ops_in(ops_path);
+    ASSERT_EQ(ops_in.good(), true);
+
+    pageforge::BPlusTree tree;
+    std::string line;
+    while (std::getline(ops_in, line)) {
+        if (line.empty() || line[0] == '#') {
+            continue;
+        }
+        std::istringstream iss(line);
+        char op = '\0';
+        iss >> op;
+        if (op == 'I') {
+            int k = 0;
+            iss >> k;
+            tree.Insert(k);
+        } else if (op == 'G') {
+            int k = 0;
+            iss >> k;
+            tree.Get(k);
+        } else if (op == 'D') {
+            int k = 0;
+            iss >> k;
+            tree.Delete(k);
+        } else if (op == 'S') {
+            int lo = 0;
+            int hi = 0;
+            iss >> lo >> hi;
+            tree.RangeScan(lo, hi);
+        }
+    }
+
+    EXPECT_EQ(tree.StructureLine(), "btree,3,9,5,1,1,8,56");
+
+    std::ifstream exp_in(exp_path);
+    ASSERT_EQ(exp_in.good(), true);
+    std::vector<std::string> expected;
+    while (std::getline(exp_in, line)) {
+        if (!line.empty() && line.back() == '\r') {
+            line.pop_back();
+        }
+        if (line.empty() || line[0] == '#') {
+            continue;
+        }
+        expected.push_back(line);
+    }
+
+    const auto& log = tree.AccessLog();
+    ASSERT_EQ(log.size(), expected.size());
+    for (std::size_t i = 0; i < log.size(); ++i) {
+        EXPECT_EQ(pageforge::PageAccessLogger::FormatEntry(log[i]), expected[i]);
+    }
 }
 
 } // namespace
