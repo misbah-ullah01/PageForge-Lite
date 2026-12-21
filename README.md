@@ -99,11 +99,36 @@ Example (`tiny.trace`, 3 frames):
 ./build/sim student_traces/traces/tiny.trace 3 lru
 # lru,3,4,20,17,4,0.1667
 
+./build/sim student_traces/traces/tiny.trace 3 clock
+# clock,3,3,21,18,4,0.1250
+
 ./build/sim student_traces/traces/tiny.trace 3 lru2
 # lru2,3,9,15,12,3,0.3750
 
 ./build/sim student_traces/traces/tiny.trace 3 arc
 # arc,3,6,18,15,4,0.2500
+```
+
+### Index Simulator (`./index_sim`)
+```bash
+# Linux / macOS / WSL
+./build/index_sim <ops_file> <hash|btree> <frames> <policy> [--dump]
+
+# Windows
+.\build\index_sim.exe <ops_file> <hash|btree> <frames> <policy> [--dump]
+```
+
+Example:
+```bash
+./build/index_sim student_traces/traces/idx_tiny_hash.ops hash 32 lru --dump
+# ... 30 page-access lines matching student_traces/expected/idx_tiny_hash_page_accesses.txt
+# hash,3,4,2,2,1,30
+# lru,32,25,5,0,0,0.8333
+
+./build/index_sim student_traces/traces/idx_tiny_btree.ops btree 32 lru --dump
+# ... 56 page-access lines matching student_traces/expected/idx_tiny_btree_page_accesses.txt
+# btree,3,9,5,1,1,8,56
+# lru,32,47,9,0,0,0.8393
 ```
 
 ### Automated 48-Run Benchmark Script & Graphs
