@@ -144,14 +144,48 @@ void BPlusTree::Insert(int key) {
     }
 }
 
-bool BPlusTree::Delete(int /*key*/) {
-    // Implemented in Phase 3.3.
+bool BPlusTree::Delete(int key) {
+    const std::size_t leaf_idx = TraverseToLeaf(key);
+    Node& leaf = nodes_[leaf_idx];
+
+    auto it = std::lower_bound(leaf.keys.begin(), leaf.keys.end(), key);
+    if (it != leaf.keys.end() && *it == key) {
+        RecordPageAccess(leaf.page_id, AccessType::Write);
+        leaf.keys.erase(it);
+        return true;
+    }
+
+    RecordPageAccess(leaf.page_id, AccessType::Read);
     return false;
 }
 
-std::size_t BPlusTree::RangeScan(int /*lo*/, int /*hi*/) {
-    // Implemented in Phase 3.3.
-    return 0;
+std::size_t BPlusTree::RangeScan(int lo, int hi) {
+    std::size_t cur = TraverseToLeaf(lo);
+    std::size_t count = 0;
+
+    while (cur != kInvalidIndex) {
+        const Node& leaf = nodes_[cur];
+        RecordPageAccess(leaf.page_id, AccessType::Read);
+
+        bool hit_above_hi = false;
+        for (int k : leaf.keys) {
+            if (k > hi) {
+                hit_above_hi = true;
+                break;
+            }
+            if (k >= lo) {
+                ++count;
+            }
+        }
+
+        if (hit_above_hi) {
+            break;
+        }
+        cur = leaf.next_leaf;
+    }
+
+    range_keys_ += count;
+    return count;
 }
 
 BPlusTree::Stats BPlusTree::GetStats() const {
