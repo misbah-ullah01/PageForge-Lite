@@ -1,0 +1,192 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=0.65in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\setlist{nosep}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\title{\textbf{PageForge Lite: Buffer Pool and Index Simulator}}
+\author{Misbah Ullah \and Ahmad \and Raja Hamza\\
+Advanced DBMS, GIK Institute}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\section*{1. System and Method}
+PageForge Lite is a C++17 simulator for a four-policy buffer pool and two paged indexes.
+Every operation is counted exactly as one \texttt{R} or \texttt{W} page touch.
+On a miss, an evicted dirty page produces one write-back; pages at the end of a trace are
+not flushed. The benchmark used 32 and 128 frames and ran all policies on the three buffer
+traces, both \texttt{idx\_point} index variants, and \texttt{idx\_range}. This gives
+$3\times2\times4 + 2\times2\times4 + 1\times2\times4 = 48$ runs.
+
+The implementations use LRU with a list and hash map, LRU-2 with two access timestamps,
+Clock with a fixed ring and reference bits, ARC with T1/T2 resident lists and B1/B2 ghosts,
+and extendible-hash and B+tree page structures. Tiny traces and dumps were verified against
+the supplied targets.
+
+\section*{2. Complete 48-Run Results}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.15cm}r l r r r r}
+\caption{Hits, misses, write-backs, and hit ratio for all benchmark runs}\\
+\toprule
+Workload & Frames & Policy & Hits & Misses & WB & Hit ratio\\
+\midrule
+\endfirsthead
+\toprule
+Workload & Frames & Policy & Hits & Misses & WB & Hit ratio\\
+\midrule
+\endhead
+\multicolicolumn{7}{l}{\textbf{Buffer traces}}\\
+\midrule
+zipf\_reads &32&LRU&2350&2650&0&0.4700\\
+zipf\_reads &32&Clock&2249&2751&0&0.4498\\
+zipf\_reads &32&LRU-2&2859&2141&0&0.5718\\
+zipf\_reads &32&ARC&2771&2229&0&0.5542\\
+zipf\_reads &128&LRU&3616&1384&0&0.7232\\
+zipf\_reads &128&Clock&3565&1435&0&0.7130\\
+zipf\_reads &128&LRU-2&3803&1197&0&0.7606\\
+zipf\_reads &128&ARC&3705&1295&0&0.7410\\
+scan\_pollution &32&LRU&850&1650&0&0.3400\\
+scan\_pollution &32&Clock&850&1650&0&0.3400\\
+scan\_pollution &32&LRU-2&970&1530&0&0.3880\\
+scan\_pollution &32&ARC&970&1530&0&0.3880\\
+scan\_pollution &128&LRU&850&1650&0&0.3400\\
+scan\_pollution &128&Clock&850&1650&0&0.3400\\
+scan\_pollution &128&LRU-2&970&1530&0&0.3880\\
+scan\_pollution &128&ARC&970&1530&0&0.3880\\
+mixed &32&LRU&1711&3789&326&0.3111\\
+mixed &32&Clock&1663&3837&331&0.3024\\
+mixed &32&LRU-2&2277&3223&162&0.4140\\
+mixed &32&ARC&2175&3325&208&0.3955\\
+mixed &128&LRU&2475&3025&205&0.4500\\
+mixed &128&Clock&2394&3106&251&0.4353\\
+mixed &128&LRU-2&2872&2628&88&0.5222\\
+mixed &128&ARC&2772&2728&173&0.5040\\
+\midrule
+\multicolumn{7}{l}{\textbf{Index point workloads}}\\
+\midrule
+idx\_point hash &32&LRU&9780&5052&2347&0.6594\\
+idx\_point hash &32&Clock&9717&5115&2347&0.6551\\
+idx\_point hash &32&LRU-2&9398&5434&2653&0.6336\\
+idx\_point hash &32&ARC&10082&4750&2342&0.6797\\
+idx\_point hash &128&LRU&11299&3533&1753&0.7618\\
+idx\_point hash &128&Clock&11265&3567&1753&0.7595\\
+idx\_point hash &128&LRU-2&10445&4387&1883&0.7042\\
+idx\_point hash &128&ARC&11452&3380&1734&0.7721\\
+idx\_point B+tree &32&LRU&18066&18593&3541&0.4928\\
+idx\_point B+tree &32&Clock&17308&19351&3550&0.4721\\
+idx\_point B+tree &32&LRU-2&15226&21433&3316&0.4153\\
+idx\_point B+tree &32&ARC&21009&15650&3487&0.5731\\
+idx\_point B+tree &128&LRU&27153&9506&2769&0.7407\\
+idx\_point B+tree &128&Clock&26774&9885&2798&0.7304\\
+idx\_point B+tree &128&LRU-2&20078&16581&2439&0.5477\\
+idx\_point B+tree &128&ARC&28399&8260&2700&0.7747\\
+\midrule
+\multicolumn{7}{l}{\textbf{Index range workload}}\\
+\midrule
+idx\_range B+tree &32&LRU&12188&14017&3542&0.4651\\
+idx\_range B+tree &32&Clock&11746&14459&3551&0.4482\\
+idx\_range B+tree &32&LRU-2&10493&15712&3316&0.4004\\
+idx\_range B+tree &32&ARC&14134&12071&3487&0.5394\\
+idx\_range B+tree &128&LRU&17909&8296&2771&0.6834\\
+idx\_range B+tree &128&Clock&17635&8570&2801&0.6730\\
+idx\_range B+tree &128&LRU-2&13974&12231&2436&0.5333\\
+idx\_range B+tree &128&ARC&19098&7107&2701&0.7288\\
+\bottomrule
+\end{longtable}
+\normalsize
+\clearpage
+
+\section*{3. Graphical Comparison}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/hit_rates.png}
+\caption{Hit ratio by policy and workload.}
+\end{figure}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/evictions.png}
+\caption{Evictions by policy and workload.}
+\end{figure}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/index_point_comparison.png}
+\caption{Hash versus B+tree on the index point workload.}
+\end{figure}
+
+\section*{4. Policy Analysis}
+\textbf{LRU} wins neither of the principal winners, but it is a predictable one-pass recency
+policy. It performs particularly well on mixed locality and has $O(1)$ list/map operations.
+However, a sequential scan can remove hot pages and trigger a cascade of misses. Clock is
+only slightly cheaper in implementation: its fixed ring gives approximate recency and, in
+these traces, consistently trails LRU.
+
+\textbf{LRU-2} wins \texttt{zipf\_reads}, \texttt{scan\_pollution}, and \texttt{mixed},
+especially at 32 frames. A page read once is not promoted until a second access, so scan
+pollution and one-shot reads are more clearly separated from reusable hot pages. It stores
+two timestamps per resident page and has to scan its history for victim selection.
+
+\textbf{ARC} wins or nearly wins the point and range-heavy index workloads. It adapts the
+balance between recent and frequently reused pages and retains ghost-page history for
+transitions between recency and frequency. It performs well as index upper levels and hot
+leaves stay resident. Its cost is resident T1/T2 plus ghost B1/B2 metadata, but this remains
+$O(c)$ in the number of frames and $O(1)$ for common list operations.
+
+\textbf{Clock} uses the smallest policy metadata and is efficient to update. It ties or
+almost ties LRU on scan pollution because sequential pages receive equal low importance,
+but gives fewer hits on skewed and mixed workloads because one reference bit is a coarse
+approximation of recency.
+
+\section*{5. Index Analysis}
+The extendible-hash get reads a directory page and one bucket page; at capacity 32 or 128,
+hash operations are generally more regular and use fewer pages along a lookup path.
+Its tiny test split produced 30 accesses and four buckets. The B+tree get walks from the
+root to a leaf, touching all internal levels; in the tiny test the structure was 3 levels,
+9 nodes, 5 leaf splits, and 1 internal split.
+
+For \texttt{idx\_point}, hash and B+tree differ mainly in upper-level reuse and root/leaf
+hotness. Both benefit as frames increase. At 128 frames, B+tree ARC reached 0.7747 versus
+hash ARC 0.7721. Hash lookup touch count is low, while B+tree can maintain ordered keys,
+follow next-leaf pointers, and answer range scans. Hash has no range operation.
+
+\section*{6. Client Recommendations and Cost}
+\textbf{Edge device --- 32 frames: recommend LRU-2 with extendible hash.}
+LRU-2 has the highest \texttt{zipf\_reads} hit ratio (0.5718) and also wins
+\texttt{mixed} (0.4140) while retaining only two timestamps per page. Hash is appropriate
+for skewed point lookups on an edge database: it performs 2 page touches per get and has
+small directory/bucket overhead. The cost is extra LRU-2 timestamp storage and a victim
+search over resident history.
+
+\textbf{Fast-lookup application --- 128 frames: recommend ARC with B+tree.}
+ARC wins both index point variants at 128 frames (hash 0.7721, B+tree 0.7747) and adapts
+well to hot skew plus insert churn. B+tree is slightly better for the measured workload
+and supports future range queries. Cost: ARC ghost/resident lists use more metadata than
+LRU/Clock, and B+tree lookups touch more internal levels than hash lookups.
+
+\textbf{Analytics user --- 128 frames: recommend ARC with B+tree.}
+ARC wins \texttt{idx\_range} at 128 frames (0.7288 versus 0.6834 for LRU) and resists
+scan pollution. B+tree is mandatory for ordered range scans and linked leaves; it visits
+the leaf for \texttt{lo}, counts in range, and follows next-leaf pointers only as needed.
+The cost is ARC's ghost metadata and extra B+tree internal-node work.
+
+\section*{7. Verification and Limitation}
+The tiny LRU, LRU-2, ARC, and Clock outputs match all supplied values. The hash structure
+line is \texttt{hash,3,4,2,2,1,30}; the B+tree structure line is
+\texttt{btree,3,9,5,1,1,8,56}. Both rebuilt \texttt{--dump} sequences match their 30 and
+56-line expected files exactly, and all 48 benchmark runs are exported to
+\texttt{report/results.csv}.
+
+A key limitation is that the simulator counts page accesses but ignores disk latency,
+CPU/index operation cost, variable block transfer time, concurrency, locking, and real memory
+usage for key structures. Results therefore measure cache behavior and page-touch counts,
+not wall-clock throughput or byte-transfer cost.
+\end{document}

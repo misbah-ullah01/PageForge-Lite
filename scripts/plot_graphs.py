@@ -90,6 +90,54 @@ def plot_evictions(rows: list[dict[str, str]], out_dir: Path) -> None:
     plt.close(fig)
 
 
+def plot_index_point_comparison(rows: list[dict[str, str]], out_dir: Path) -> None:
+    grouped: dict[tuple[str, str], dict[str, float]] = defaultdict(dict)
+    for row in rows:
+        if row.get("trace") != "idx_point_hash" and row.get("trace") != "idx_point_btree":
+            continue
+        index = row.get("index", "")
+        frames = row.get("frames", "")
+        policy = row.get("policy", "")
+        if index and frames and policy:
+            grouped[(frames, index)][policy] = float(row.get("hit_rate", 0.0))
+
+    if not grouped:
+        return
+
+    policies = sorted({p for vals in grouped.values() for p in vals})
+    labels = ["32 frames", "128 frames"]
+    x = list(range(len(labels)))
+    width = 0.8 / max(len(policies) * 2, 1)
+
+    fig, ax = plt.subplots(figsize=(10, 5))
+    offset_index = 0
+    for frames in ("32", "128"):
+        for index in ("hash", "btree"):
+            vals = [grouped[(frames, index)].get(policy, 0.0) for policy in policies]
+            positions = [
+                x[int(frames == "128")] + (offset_index - 3.5) * width
+                for _ in policies
+            ]
+            ax.bar(
+                [positions[i] for i in range(len(policies))],
+                vals,
+                width=width,
+                label=f"{index.upper()} ({frames})",
+            )
+            offset_index += 1
+
+    ax.set_ylabel("Hit Rate")
+    ax.set_title("Index Point Lookup: Hash vs. B+Tree")
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels)
+    ax.set_ylim(0.0, 1.05)
+    ax.legend(ncol=2)
+    ax.grid(axis="y", linestyle="--", alpha=0.4)
+    fig.tight_layout()
+    fig.savefig(out_dir / "index_point_comparison.png", dpi=150)
+    plt.close(fig)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Plot PageForge-Lite experiment graphs.")
     parser.add_argument(
@@ -113,6 +161,7 @@ def main() -> None:
     rows = load_csv(args.input)
     plot_hit_rates(rows, args.output_dir)
     plot_evictions(rows, args.output_dir)
+    plot_index_point_comparison(rows, args.output_dir)
     print(f"Saved figures to {args.output_dir}")
 
 
