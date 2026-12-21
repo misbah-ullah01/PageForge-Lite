@@ -109,12 +109,12 @@ std::unique_ptr<Policy> CreatePolicy(const std::string& name, std::size_t frames
     }
 #if PAGEFORGE_HAS_LRU
     if (name == "lru") {
-        return std::make_unique<LRUPolicy>(frames);
+        return std::make_unique<LRUPolicy>();
     }
 #endif
 #if PAGEFORGE_HAS_LRU2
     if (name == "lru2") {
-        return std::make_unique<LRU2Policy>(frames);
+        return std::make_unique<LRU2Policy>();
     }
 #endif
     throw std::runtime_error("Unsupported or unavailable policy: " + name);
