@@ -90,6 +90,44 @@ def plot_evictions(rows: list[dict[str, str]], out_dir: Path) -> None:
     plt.close(fig)
 
 
+def plot_hash_vs_btree_idx_point(rows: list[dict[str, str]], out_dir: Path) -> None:
+    grouped: dict[tuple[str, str], dict[str, float]] = defaultdict(dict)
+    for row in rows:
+        trace = row.get("trace", "")
+        if trace in ("idx_point_hash", "idx_point_btree"):
+            grouped[(trace, row["frames"])][row["policy"]] = float(row["hit_rate"])
+
+    if not grouped:
+        return
+
+    policies = ["lru", "clock", "lru2", "arc"]
+    series = [
+        ("Hash (32 frames)", ("idx_point_hash", "32")),
+        ("B+Tree (32 frames)", ("idx_point_btree", "32")),
+        ("Hash (128 frames)", ("idx_point_hash", "128")),
+        ("B+Tree (128 frames)", ("idx_point_btree", "128")),
+    ]
+    x = list(range(len(policies)))
+    width = 0.8 / len(series)
+
+    fig, ax = plt.subplots(figsize=(9, 5))
+    for i, (label, key) in enumerate(series):
+        vals = [grouped[key].get(p, 0.0) for p in policies]
+        offsets = [xi + (i - (len(series) - 1) / 2) * width for xi in x]
+        ax.bar(offsets, vals, width=width, label=label)
+
+    ax.set_ylabel("Hit Rate")
+    ax.set_title("Extendible Hash vs. B+Tree Hit Rate on idx_point")
+    ax.set_xticks(x)
+    ax.set_xticklabels([p.upper() for p in policies])
+    ax.set_ylim(0.0, 1.0)
+    ax.legend()
+    ax.grid(axis="y", linestyle="--", alpha=0.4)
+    fig.tight_layout()
+    fig.savefig(out_dir / "hash_vs_btree_idx_point.png", dpi=150)
+    plt.close(fig)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Plot PageForge-Lite experiment graphs.")
     parser.add_argument(
@@ -113,6 +151,7 @@ def main() -> None:
     rows = load_csv(args.input)
     plot_hit_rates(rows, args.output_dir)
     plot_evictions(rows, args.output_dir)
+    plot_hash_vs_btree_idx_point(rows, args.output_dir)
     print(f"Saved figures to {args.output_dir}")
 
 
