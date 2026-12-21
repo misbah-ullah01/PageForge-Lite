@@ -7,17 +7,11 @@
 
 #include "arc_policy.h"
 #include "buffer_pool.h"
+#include "clock_policy.h"
 #include "lru2_policy.h"
 #include "lru_policy.h"
 #include "policy.h"
 #include "trace_reader.h"
-
-#if defined(__has_include)
-#if __has_include("clock_policy.h")
-#include "clock_policy.h"
-#define PAGEFORGE_HAS_CLOCK_POLICY 1
-#endif
-#endif
 
 namespace {
 
@@ -25,20 +19,14 @@ std::unique_ptr<pageforge::Policy> CreatePolicy(const std::string& name, std::si
     if (name == "lru") {
         return std::make_unique<pageforge::LRUPolicy>();
     }
+    if (name == "clock") {
+        return std::make_unique<pageforge::ClockPolicy>(frames);
+    }
     if (name == "lru2") {
         return std::make_unique<pageforge::LRU2Policy>();
     }
     if (name == "arc") {
         return std::make_unique<pageforge::ARCPolicy>(frames);
-    }
-    if (name == "clock") {
-#ifdef PAGEFORGE_HAS_CLOCK_POLICY
-        return std::make_unique<pageforge::ClockPolicy>(frames);
-#else
-        throw std::runtime_error(
-            "Clock policy is not yet linked in this build (awaiting clock_policy.h/.cpp)."
-        );
-#endif
     }
     throw std::invalid_argument(
         "Unknown policy '" + name + "' (expected: lru | clock | lru2 | arc)"
